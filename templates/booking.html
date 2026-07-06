@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Session | AlumLink Mentorship</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="nav-logo">
+                <i class="fa-solid fa-graduation-cap"></i> AlumLink
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('mentors_list') }}" class="nav-link">Mentors</a>
+                <a href="{{ url_for('book_session') }}" class="nav-link active">Book Session</a>
+                <a href="{{ url_for('forum') }}" class="nav-link">Forum</a>
+                <a href="{{ url_for('dashboard') }}" class="nav-link nav-btn">Dashboard</a>
+            </div>
+            <button class="mobile-nav-toggle" id="mobileMenuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Nav Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="{{ url_for('home') }}" class="mobile-link">Home</a>
+        <a href="{{ url_for('mentors_list') }}" class="mobile-link">Mentors</a>
+        <a href="{{ url_for('book_session') }}" class="mobile-link active">Book Session</a>
+        <a href="{{ url_for('forum') }}" class="mobile-link">Forum</a>
+        <a href="{{ url_for('dashboard') }}" class="mobile-link mobile-btn">Dashboard</a>
+    </div>
+
+    <!-- Main Container -->
+    <main class="page-container container split-layout">
+        <!-- Form Section -->
+        <section class="form-wrapper card">
+            {% if success %}
+                <div class="success-state">
+                    <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
+                    <h2>Request Sent Successfully!</h2>
+                    <p>Your session request has been submitted to the mentor. They will review it and follow up via email.</p>
+                    <div class="success-actions mt-3">
+                        <a href="{{ url_for('mentors_list') }}" class="btn btn-primary">Find More Mentors</a>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Go to Dashboard</a>
+                    </div>
+                </div>
+            {% else %}
+                <h1 class="page-title mb-2">Request a <span class="text-gradient">Mentorship Session</span></h1>
+                <p class="page-subtitle mb-4">Fill out the form below to request a 1-on-1 session with your chosen alumnus.</p>
+
+                {% if error %}
+                    <div class="alert alert-error">
+                        <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                    </div>
+                {% endif %}
+
+                <form action="{{ url_for('book_session') }}" method="POST" class="booking-form">
+                    <!-- Mentor Selection -->
+                    <div class="form-group">
+                        <label for="mentor_id"><i class="fa-solid fa-user-tie"></i> Select Mentor</label>
+                        <select name="mentor_id" id="mentor_id" required>
+                            <option value="" disabled {% if not selected_mentor_id %}selected{% endif %}>Choose a Mentor...</option>
+                            {% for mentor in mentors %}
+                                <option value="{{ mentor.id }}" data-avail="{{ mentor.availability }}" {% if selected_mentor_id == mentor.id %}selected{% endif %}>
+                                    {{ mentor.name }} ({{ mentor.domain }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Selected Mentor Info Banner -->
+                    <div class="mentor-availability-banner" id="availBanner" style="display: none;">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Mentor's availability: <strong id="availText"></strong></span>
+                    </div>
+
+                    <!-- Student Name -->
+                    <div class="form-group">
+                        <label for="student_name"><i class="fa-solid fa-signature"></i> Your Full Name</label>
+                        <input type="text" name="student_name" id="student_name" placeholder="e.g. John Doe" required>
+                    </div>
+
+                    <!-- Student Email -->
+                    <div class="form-group">
+                        <label for="student_email"><i class="fa-solid fa-envelope"></i> Your Email Address</label>
+                        <input type="email" name="student_email" id="student_email" placeholder="e.g. john.doe@student.edu" required>
+                    </div>
+
+                    <!-- Request Date / Slot -->
+                    <div class="form-group">
+                        <label for="request_date"><i class="fa-solid fa-calendar-days"></i> Proposed Date & Time</label>
+                        <input type="text" name="request_date" id="request_date" placeholder="e.g. Saturday, July 11 at 10:30 AM" required>
+                    </div>
+
+                    <!-- Message -->
+                    <div class="form-group">
+                        <label for="message"><i class="fa-solid fa-message"></i> Session Goals & Notes</label>
+                        <textarea name="message" id="message" rows="5" placeholder="Describe what you would like to discuss (e.g. Resume review, coding practice, career path tips)..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full"><i class="fa-solid fa-paper-plane"></i> Send Booking Request</button>
+                </form>
+            {% endif %}
+        </section>
+
+        <!-- Help/Guidelines Sidebar -->
+        <aside class="guidelines-sidebar card">
+            <h3 class="sidebar-title"><i class="fa-solid fa-lightbulb text-warning"></i> Quick Tips for Students</h3>
+            <ul class="guidelines-list">
+                <li>
+                    <strong>Be Specific:</strong> Mention your goals clearly in the request message (e.g., preparing for a specific interview, resume review).
+                </li>
+                <li>
+                    <strong>Respect Availability:</strong> Look at the mentor's availability and try to propose a time slot that matches.
+                </li>
+                <li>
+                    <strong>Keep it Professional:</strong> Remember that our mentors are working alumni volunteering their valuable time to help you.
+                </li>
+                <li>
+                    <strong>Check Dashboard:</strong> You can track the status of your requests under the **Dashboard** tab.
+                </li>
+            </ul>
+        </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <p class="copyright">&copy; 2026 AlumLink. Built for connection, mentorship, and growth.</p>
+            <div class="footer-links">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('mentors_list') }}">Mentors</a>
+                <a href="{{ url_for('forum') }}">Forum</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

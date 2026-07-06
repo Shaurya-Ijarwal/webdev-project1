@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forum | AlumLink Mentorship</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="nav-logo">
+                <i class="fa-solid fa-graduation-cap"></i> AlumLink
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('mentors_list') }}" class="nav-link">Mentors</a>
+                <a href="{{ url_for('book_session') }}" class="nav-link">Book Session</a>
+                <a href="{{ url_for('forum') }}" class="nav-link active">Forum</a>
+                <a href="{{ url_for('dashboard') }}" class="nav-link nav-btn">Dashboard</a>
+            </div>
+            <button class="mobile-nav-toggle" id="mobileMenuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Nav Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="{{ url_for('home') }}" class="mobile-link">Home</a>
+        <a href="{{ url_for('mentors_list') }}" class="mobile-link">Mentors</a>
+        <a href="{{ url_for('book_session') }}" class="mobile-link">Book Session</a>
+        <a href="{{ url_for('forum') }}" class="mobile-link active">Forum</a>
+        <a href="{{ url_for('dashboard') }}" class="mobile-link mobile-btn">Dashboard</a>
+    </div>
+
+    <!-- Main Container -->
+    <main class="page-container container forum-layout">
+        <!-- Forum Feed Column -->
+        <section class="forum-feed-section">
+            <h1 class="page-title mb-2">Discussion <span class="text-gradient">Forum</span></h1>
+            <p class="page-subtitle mb-4">Engage with alumni and fellow students. Ask questions, share advice, or discuss tech trends.</p>
+
+            <!-- Posts List -->
+            {% if posts %}
+                {% for post in posts %}
+                    <article class="forum-post-card card" id="post-{{ post.id }}">
+                        <div class="post-header">
+                            <div class="post-author-avatar">
+                                <i class="fa-solid fa-user-graduate"></i>
+                            </div>
+                            <div class="post-meta">
+                                <div class="post-author-info">
+                                    <span class="post-author-name">{{ post.author_name }}</span>
+                                    <span class="role-badge {% if post.author_role == 'Alumni' %}badge-alumni{% else %}badge-student{% endif %}">
+                                        {{ post.author_role }}
+                                    </span>
+                                </div>
+                                <span class="post-time"><i class="fa-regular fa-clock"></i> {{ post.created_at.strftime('%b %d, %Y') }}</span>
+                            </div>
+                        </div>
+                        <div class="post-body">
+                            <h2 class="post-title">{{ post.title }}</h2>
+                            <p class="post-content">{{ post.content }}</p>
+                        </div>
+                        
+                        <!-- Collapsible Comments Section -->
+                        <div class="post-footer">
+                            <button class="btn-text toggle-comments-btn" data-post-id="{{ post.id }}">
+                                <i class="fa-regular fa-comment"></i> {{ post.comments|length }} Comments
+                            </button>
+                        </div>
+
+                        <div class="comments-section" id="comments-{{ post.id }}" style="display: none;">
+                            <!-- List Comments -->
+                            <div class="comments-list">
+                                {% for comment in post.comments %}
+                                    <div class="comment-item">
+                                        <div class="comment-header">
+                                            <div class="comment-author-info">
+                                                <span class="comment-author-name">{{ comment.author_name }}</span>
+                                                <span class="role-badge {% if comment.author_role == 'Alumni' %}badge-alumni{% else %}badge-student{% endif %}">
+                                                    {{ comment.author_role }}
+                                                </span>
+                                            </div>
+                                            <span class="comment-time">{{ comment.created_at.strftime('%b %d, %Y') }}</span>
+                                        </div>
+                                        <p class="comment-content">{{ comment.content }}</p>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Comment Form -->
+                            <form action="{{ url_for('create_comment') }}" method="POST" class="comment-form mt-3">
+                                <input type="hidden" name="post_id" value="{{ post.id }}">
+                                <div class="comment-inputs">
+                                    <input type="text" name="author_name" placeholder="Your Name" required>
+                                    <select name="author_role" required>
+                                        <option value="Student">Student</option>
+                                        <option value="Alumni">Alumni</option>
+                                    </select>
+                                </div>
+                                <div class="comment-textarea-wrapper">
+                                    <textarea name="content" rows="2" placeholder="Write your comment..." required></textarea>
+                                    <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-paper-plane"></i> Reply</button>
+                                </div>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state card">
+                    <div class="empty-icon"><i class="fa-solid fa-comments"></i></div>
+                    <h3>No Discussions Yet</h3>
+                    <p>Be the first to start a conversation! Ask a question or share some insights using the form on the side.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- New Post Form Column -->
+        <aside class="forum-sidebar">
+            <div class="sticky-sidebar">
+                <section class="new-post-card card">
+                    <h3 class="sidebar-title"><i class="fa-solid fa-pen-to-square text-primary"></i> Ask a Question</h3>
+                    <form action="{{ url_for('create_post') }}" method="POST" class="new-post-form">
+                        <div class="form-group">
+                            <label for="author_name"><i class="fa-solid fa-user"></i> Name</label>
+                            <input type="text" name="author_name" id="author_name" placeholder="Your Full Name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="author_role"><i class="fa-solid fa-circle-user"></i> Role</label>
+                            <select name="author_role" id="author_role" required>
+                                <option value="Student">Student</option>
+                                <option value="Alumni">Alumni</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="title"><i class="fa-solid fa-heading"></i> Title</label>
+                            <input type="text" name="title" id="title" placeholder="e.g. Preparing for System Design interviews" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="content"><i class="fa-solid fa-align-left"></i> Description</label>
+                            <textarea name="content" id="content" rows="5" placeholder="Elaborate on your question or thoughts here..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full"><i class="fa-solid fa-circle-plus"></i> Publish Post</button>
+                    </form>
+                </section>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <p class="copyright">&copy; 2026 AlumLink. Built for connection, mentorship, and growth.</p>
+            <div class="footer-links">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('mentors_list') }}">Mentors</a>
+                <a href="{{ url_for('forum') }}">Forum</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

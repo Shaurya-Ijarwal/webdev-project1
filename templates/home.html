@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | AlumLink Mentorship</title>
+    <!-- Outfit Font from Google Fonts for a sleek modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="nav-logo">
+                <i class="fa-solid fa-graduation-cap"></i> AlumLink
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}" class="nav-link active">Home</a>
+                <a href="{{ url_for('mentors_list') }}" class="nav-link">Mentors</a>
+                <a href="{{ url_for('book_session') }}" class="nav-link">Book Session</a>
+                <a href="{{ url_for('forum') }}" class="nav-link">Forum</a>
+                <a href="{{ url_for('dashboard') }}" class="nav-link nav-btn">Dashboard</a>
+            </div>
+            <button class="mobile-nav-toggle" id="mobileMenuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Nav Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="{{ url_for('home') }}" class="mobile-link active">Home</a>
+        <a href="{{ url_for('mentors_list') }}" class="mobile-link">Mentors</a>
+        <a href="{{ url_for('book_session') }}" class="mobile-link">Book Session</a>
+        <a href="{{ url_for('forum') }}" class="mobile-link">Forum</a>
+        <a href="{{ url_for('dashboard') }}" class="mobile-link mobile-btn">Dashboard</a>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="hero-section">
+        <div class="hero-glow"></div>
+        <div class="container hero-content">
+            <span class="hero-badge">Bridge the Gap between Campus & Industry</span>
+            <h1 class="hero-title">Empower Your Future with <span class="text-gradient">Alumni Mentorship</span></h1>
+            <p class="hero-subtitle">Connect 1-on-1 with industry veterans, ask questions in the open forum, and fast-track your career goals.</p>
+            <div class="hero-actions">
+                <a href="{{ url_for('mentors_list') }}" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Find a Mentor</a>
+                <a href="{{ url_for('forum') }}" class="btn btn-secondary"><i class="fa-solid fa-comments"></i> Join the Forum</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Statistics Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper color-1">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 class="stat-number">{{ mentor_count }}</h3>
+                        <p class="stat-label">Active Mentors</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper color-2">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 class="stat-number">{{ booking_count }}</h3>
+                        <p class="stat-label">Sessions Booked</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper color-3">
+                        <i class="fa-solid fa-message-dots"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 class="stat-number">{{ post_count }}</h3>
+                        <p class="stat-label">Forum Topics</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section container">
+        <div class="section-header">
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">A seamless pipeline designed to foster collaborative growth and knowledge sharing.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-compass"></i></div>
+                <h3 class="feature-title">1. Find Your Domain</h3>
+                <p class="feature-desc">Filter mentors by domains like Software Dev, AI/ML, Design, or Product Management to find your perfect match.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                <h3 class="feature-title">2. Book a Session</h3>
+                <p class="feature-desc">Select a convenient slot and request a mentorship session. Get personalized 1-on-1 career assistance.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-users-viewfinder"></i></div>
+                <h3 class="feature-title">3. Forum Discussions</h3>
+                <p class="feature-desc">Ask questions, share insights, and get advice from multiple alumni on our public community board.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Mentors Section -->
+    <section class="featured-mentors-section container">
+        <div class="section-header">
+            <h2 class="section-title">Meet Our Featured Mentors</h2>
+            <p class="section-subtitle">Learn from alumni working at top global companies.</p>
+        </div>
+        
+        <div class="mentors-grid">
+            {% for mentor in featured_mentors %}
+            <div class="mentor-card">
+                <div class="mentor-card-header">
+                    <div class="mentor-avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="mentor-meta">
+                        <h3 class="mentor-name">{{ mentor.name }}</h3>
+                        <span class="mentor-domain">{{ mentor.domain }}</span>
+                    </div>
+                </div>
+                <div class="mentor-card-body">
+                    <div class="mentor-badge-list">
+                        <span class="mentor-badge"><i class="fa-solid fa-briefcase"></i> {{ mentor.experience }} yrs exp</span>
+                        <span class="mentor-badge"><i class="fa-solid fa-clock"></i> {{ mentor.availability }}</span>
+                    </div>
+                    <p class="mentor-bio">{{ mentor.bio }}</p>
+                </div>
+                <div class="mentor-card-footer">
+                    <a href="{{ url_for('book_session', mentor_id=mentor.id) }}" class="btn btn-primary btn-sm btn-full">Book Session</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('mentors_list') }}" class="btn btn-secondary">View All Mentors <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <p class="copyright">&copy; 2026 AlumLink. Built for connection, mentorship, and growth.</p>
+            <div class="footer-links">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('mentors_list') }}">Mentors</a>
+                <a href="{{ url_for('forum') }}">Forum</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
